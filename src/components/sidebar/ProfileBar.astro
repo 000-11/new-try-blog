@@ -7,9 +7,47 @@ import {
   USER_SIDEBAR_SOCIAL_ICONS,
 } from "../../config";
 import Card from "../temple/Card.astro";
+import { getAllPosts, getCategoriesWithPosts } from "../../utils/blogUtils";
 
-// Get current path to determine active link
 const currentPath = Astro.url.pathname;
+
+// 动态获取所有分类
+const allPosts = await getAllPosts();
+const categoriesMap = getCategoriesWithPosts(allPosts);
+const categoryIcons = [
+  "material-symbols:ink-pen-outline-rounded",
+  "material-symbols:deployed-code-outline",
+  "material-symbols:unknown-document-outline-rounded",
+  "material-symbols:auto-stories-outline-rounded",
+  "material-symbols:extension-outline-rounded",
+  "material-symbols:explore-outline-rounded",
+  "material-symbols:psychology-outline-rounded",
+];
+
+const menu = SITE_MENU.map((item) => {
+  if (item.id === "blog") {
+    return {
+      ...item,
+      subItems: [
+        {
+          id: "all",
+          text: "所有博客",
+          href: "/blog",
+          svg: "material-symbols:ink-pen-outline-rounded",
+          target: "_self",
+        },
+        ...Array.from(categoriesMap.keys()).map((category, i) => ({
+          id: category,
+          text: category,
+          href: `/blog/category/${category}`,
+          svg: categoryIcons[i % categoryIcons.length],
+          target: "_self",
+        })),
+      ],
+    };
+  }
+  return item;
+});
 ---
 
 <Card>
@@ -27,7 +65,7 @@ const currentPath = Astro.url.pathname;
     </div>
     <ul class="menu bg-transparent w-full m-0 p-0 hidden md:flex flex-col items-center lg:items-start">
       {
-        SITE_MENU.map((item) => (
+        menu.map((item) => (
           <li class="w-full relative group">
             {item.subItems ? (
               <details class="menu-item w-full" data-submenu-id={item.id} open={currentPath.startsWith(item.href)}>

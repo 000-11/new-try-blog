@@ -25,3 +25,11 @@ pnpm-debug.log*
 
 # pagefind
 public/pagefind/
+
+# temp files
+_saved-pages/
+ocr_output.txt
+public/view-requirements.html
+public/要求.png
+public/要求.jpg
+信息.md

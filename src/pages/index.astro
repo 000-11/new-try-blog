@@ -1,160 +1,127 @@
 ---
-import { Code } from "astro-expressive-code/components";
 import { Icon } from "astro-icon/components";
 import MainCard from "@/components/MainCard.astro";
 import FeatureCard from "@/components/mdx/FeatureCard.astro";
 import GitHubStats from "@/components/mdx/GitHubStats.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import heroImage from "@/assets/hero.jpg";
+import { getAllPosts, sortPostsByDate } from "@utils/blogUtils";
+
+const latestPosts = sortPostsByDate(await getAllPosts())
+  .filter((p) => !p.data.draft)
+  .slice(0, 3);
 ---
 
-<BaseLayout title="Home">
+<BaseLayout title="首页">
   <MainCard
-    title="Welcome to Frosti"
-    description="A modern, responsive, feature-rich blog theme for Astro with dark/light mode and customizable options."
+    title="欢迎来到 しゃ ふう"
+    description="来自必应的每日精美图片"
+    image={heroImage}
     textOverlay="HOME"
     infoIcon="lucide:info"
+    id="bing-hero-card"
   >
     <div class="space-y-8">
       <!-- Hero Section -->
       <section class="py-6">
         <div class="flex flex-col items-center text-center">
-          <h1
-            class="text-4xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent leading-loose"
-          >
-            🌟 Frosti Blog Theme
+          <h1 class="text-4xl font-bold mb-4 leading-loose">
+            <span class="text-4xl">🧊</span>
+            <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent"> しゃ ふう Blog</span>
           </h1>
-          <p class="text-xl text-base-content/80 max-w-3xl mb-8">
-            A minimal, responsive, and feature-rich Astro blog theme designed for creators who value beautiful content
-            presentation and exceptional performance.
-          </p>
-          <div class="flex flex-wrap gap-4 justify-center">
-            <a href="/blog" class="btn btn-primary gap-2 btn-shine-effect">
-              <Icon name="lucide:book-open" class="w-5 h-5" />
-              <span>Explore Blog</span>
-            </a>
-            <a href="https://github.com/EveSunMaple/Frosti" target="_blank" class="btn btn-outline gap-2">
-              <Icon name="lucide:github" class="w-5 h-5" />
-              <span>Star on GitHub</span>
-            </a>
+          <div class="text-xl text-base-content/80 max-w-3xl mb-8">
+            <div class="mb-2" id="typewriter-second"></div>
           </div>
+          <div id="daily-poem"></div>
         </div>
       </section>
 
-      <!-- Features Section -->
+      <!-- 灵感 Section -->
       <section class="py-6">
         <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
           <Icon name="lucide:sparkles" class="w-6 h-6 text-primary" />
-          <span>Features</span>
+          <span>一些路过的灵感和想法</span>
         </h2>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <FeatureCard
-            title="Responsive Design"
-            description="Fully responsive design that looks great on all devices from mobile to desktop."
-            icon="lucide:smartphone"
-            color="oklch(0.7 0.2 30)"
-          />
-
-          <FeatureCard
-            title="Dark/Light Mode"
-            description="Toggle between light and dark themes with a beautiful transition effect."
-            icon="lucide:moon"
-            color="oklch(0.65 0.2 280)"
-          />
-
-          <FeatureCard
-            title="MDX Support"
-            description="Write your content in MDX with full support for React components and JSX."
-            icon="lucide:file-code"
-            color="oklch(0.6 0.2 160)"
-          />
-
-          <FeatureCard
-            title="SEO Optimized"
-            description="Built-in SEO optimization with meta tags, OpenGraph, and JSON-LD."
-            icon="lucide:search"
-            color="oklch(0.6 0.2 200)"
-          />
-
-          <FeatureCard
-            title="Fast Performance"
-            description="Optimized for speed with lazy loading, code splitting, and minimal JavaScript."
-            icon="lucide:zap"
-            color="oklch(0.8 0.2 80)"
-          />
-
-          <FeatureCard
-            title="Customizable"
-            description="Easily customize the theme to match your personal brand and preferences."
-            icon="lucide:palette"
-            color="oklch(0.7 0.2 10)"
-          />
-        </div>
+        {
+          latestPosts.length === 0 ? (
+            <p class="text-base-content/50">暂无文章</p>
+          ) : (
+            latestPosts.map((post) => (
+              <details class="collapse overflow-hidden rounded-2xl bg-base-200 border border-base-content/20 group mb-4">
+                <summary class="collapse-title text-xl font-medium cursor-pointer hover:bg-base-200 transition-colors">
+                  <div class="flex items-center justify-between">
+                    [{new Date(post.data.pubDate).toLocaleDateString("zh-CN")}] - {post.data.title}
+                    <Icon name="lucide:chevron-down" class="w-5 h-5 shrink-0 transition-transform group-open:rotate-180 transform" />
+                  </div>
+                </summary>
+                <div class="collapse-content">
+                  <div class="prose prose-sm max-w-none pt-4">
+                    {post.data.description || "暂无描述"}
+                    <a href={`/blog/${post.slug}`} class="text-primary font-bold hover:underline ml-2">点击查看文章</a>
+                  </div>
+                </div>
+              </details>
+            ))
+          )
+        }
       </section>
 
-      <!-- Quick Start -->
+      <!-- 内容 Section -->
       <section class="py-6">
         <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
-          <Icon name="lucide:rocket" class="w-6 h-6 text-primary" />
-          <span>Quick Start</span>
+          <Icon name="lucide:sparkles" class="w-6 h-6 text-primary" />
+          <span>内容</span>
         </h2>
 
-        <div class="card bg-base-200 p-6">
-          <h3 class="text-xl font-bold mb-4">Get started in three simple steps:</h3>
-
-          <ol class="space-y-6 mb-6">
-            <li class="relative flex flex-col gap-4 items-start">
-              <div class="flex gap-4 items-center">
-                <div
-                  class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-content flex-shrink-0"
-                >
-                  1
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <a href="/blog" class="card bg-base-100 shadow-md border border-base-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer block">
+            <div class="card-body p-6">
+              <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
+                <div class="p-3 rounded-lg mb-4" style="background-color:color-mix(in oklch,oklch(.7 .2 30),transparent 90%);color:oklch(.7 .2 30)">
+                  <Icon name="lucide:smartphone" class="w-8 h-8" />
                 </div>
-                <h4 class="font-bold">Clone the repository</h4>
+                <h3 class="text-xl font-bold mb-2">博客</h3>
+                <p class="text-base-content/70">想到的与看到的.</p>
               </div>
-              <div class="relative w-full">
-                <p class="text-base-content/70 mb-2">Use Git to clone the Frosti repository to your local machine:</p>
-                <Code code="git clone --depth 1 https://github.com/EveSunMaple/Frosti.git Frosti" lang="sh" />
-              </div>
-            </li>
+            </div>
+          </a>
 
-            <li class="relative flex flex-col gap-4 items-start">
-              <div class="flex gap-4 items-center">
-                <div
-                  class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-content flex-shrink-0"
-                >
-                  2
+          <a href="/project" class="card bg-base-100 shadow-md border border-base-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer block">
+            <div class="card-body p-6">
+              <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
+                <div class="p-3 rounded-lg mb-4" style="background-color:color-mix(in oklch,oklch(.6 .2 160),transparent 90%);color:oklch(.6 .2 160)">
+                  <Icon name="lucide:file-code" class="w-8 h-8" />
                 </div>
-                <h4 class="font-bold">Install dependencies</h4>
+                <h3 class="text-xl font-bold mb-2">项目</h3>
+                <p class="text-base-content/70">想法的实现</p>
               </div>
-              <div class="relative w-full">
-                <p class="text-base-content/70 mb-2">Navigate to the project directory and install dependencies:</p>
-                <Code code="cd Frosti && npm install" lang="sh" />
-              </div>
-            </li>
+            </div>
+          </a>
 
-            <li class="relative flex flex-col gap-4 items-start">
-              <div class="flex gap-4 items-center">
-                <div
-                  class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-content flex-shrink-0"
-                >
-                  3
+          <a href="/about" class="card bg-base-100 shadow-md border border-base-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer block">
+            <div class="card-body p-6">
+              <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
+                <div class="p-3 rounded-lg mb-4" style="background-color:color-mix(in oklch,oklch(.6 .2 200),transparent 90%);color:oklch(.6 .2 200)">
+                  <Icon name="lucide:search" class="w-8 h-8" />
                 </div>
-                <h4 class="font-bold">Start the development server</h4>
+                <h3 class="text-xl font-bold mb-2">关于</h3>
+                <p class="text-base-content/70">"我"与博客</p>
               </div>
-              <div class="relative w-full">
-                <p class="text-base-content/70 mb-2">Launch the local development server to see your blog:</p>
-                <Code code="npm run search:index && npm run dev" lang="sh" />
-              </div>
-            </li>
-          </ol>
+            </div>
+          </a>
 
-          <div class="alert bg-primary/10 text-primary mb-0">
-            <Icon name="lucide:lightbulb" class="w-6 h-6" />
-            <span
-              >Check out the <a href="/blog" class="underline">blog section</a> for detailed guides and documentation.</span
-            >
-          </div>
+          <a href="/friend" class="card bg-base-100 shadow-md border border-base-200 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer block">
+            <div class="card-body p-6">
+              <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
+                <div class="p-3 rounded-lg mb-4" style="background-color:color-mix(in oklch,oklch(.8 .2 80),transparent 90%);color:oklch(.8 .2 80)">
+                  <Icon name="lucide:zap" class="w-8 h-8" />
+                </div>
+                <h3 class="text-xl font-bold mb-2">友链</h3>
+                <p class="text-base-content/70">有趣的灵魂.</p>
+              </div>
+            </div>
+          </a>
         </div>
       </section>
 
@@ -162,11 +129,71 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
       <section class="py-6">
         <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
           <Icon name="lucide:github" class="w-6 h-6 text-primary" />
-          <span>Repository Stats</span>
+          <span>仓库统计</span>
         </h2>
 
-        <GitHubStats username="EveSunMaple" repositoryName="Frosti" showLanguages={true} showContributors={true} />
+        <GitHubStats username="000-11" repositoryName="C-ForMysqlConnectionPool" showLanguages={false} showContributors={false} />
       </section>
     </div>
   </MainCard>
 </BaseLayout>
+
+<script>
+  // 获取必应每日壁纸
+  (async () => {
+    try {
+      const res = await fetch("https://cn.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1");
+      const data = await res.json();
+      const imgUrl = `https://cn.bing.com${data.images[0].url}`;
+      const heroImg = document.querySelector("#bing-hero-card img");
+      if (heroImg) {
+        // 去掉 Astro Image 组件生成的 srcset/sizes 属性，直接使用原图
+        heroImg.removeAttribute("srcset");
+        heroImg.removeAttribute("sizes");
+        heroImg.src = imgUrl;
+      }
+    } catch {
+      // 请求失败则保持本地 hero.jpg
+    }
+  })();
+
+  const second = "我想把那些即刻的瞬间铭记下来，留下痕迹，分享给你,我想起一句诗：";
+  const el2 = document.getElementById("typewriter-second");
+  let j = 0;
+
+  function typeSecond() {
+    if (j < second.length) {
+      if (el2) el2.innerHTML += second.charAt(j);
+      j++;
+      setTimeout(typeSecond, 50);
+    }
+  }
+
+  setTimeout(typeSecond, 500);
+
+  const poems = [
+    { author: "李贺", text: "吾不识青天高，黄地厚, 唯见月寒日暖，来煎人寿。" },
+    { author: "苏轼", text: "人生如逆旅，我亦是行人。" },
+    { author: "李白", text: "长风破浪会有时，直挂云帆济沧海。" },
+    { author: "杜甫", text: "会当凌绝顶，一览众山小。" },
+    { author: "王维", text: "行到水穷处，坐看云起时。" },
+    { author: "白居易", text: "试玉要烧三日满，辨材须待七年期。" },
+    { author: "陆游", text: "纸上得来终觉浅，绝知此事要躬行。" },
+    { author: "辛弃疾", text: "众里寻他千百度，蓦然回首，那人却在，灯火阑珊处。" },
+    { author: "王勃", text: "海内存知己，天涯若比邻。" },
+    { author: "屈原", text: "路漫漫其修远兮，吾将上下而求索。" },
+    { author: "陶渊明", text: "采菊东篱下，悠然见南山。" },
+    { author: "刘禹锡", text: "沉舟侧畔千帆过，病树前头万木春。" },
+    { author: "郑板桥", text: "千磨万击还坚劲，任尔东西南北风。" },
+    { author: "曹操", text: "老骥伏枥，志在千里。烈士暮年，壮心不已。" },
+  ];
+
+  const dayOfYear = (date) => {
+    const start = new Date(date.getFullYear(), 0, 0);
+    const diff = date - start;
+    return Math.floor(diff / (1000 * 60 * 60 * 24));
+  };
+  const poem = poems[dayOfYear(new Date()) % poems.length];
+  const el = document.getElementById("daily-poem");
+  if (el) el.innerHTML = poem.text + " — " + poem.author;
+</script>

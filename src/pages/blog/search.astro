@@ -36,55 +36,116 @@ import { Icon } from "astro-icon/components";
     if (!pageFindSearch) return;
 
     const params = new URLSearchParams(window.location.search);
-
-    // Polyfill for requestIdleCallback
     const onIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1));
 
     onIdle(async () => {
+      const query = params.get("q") || "";
+
+      // 先检测 Pagefind 索引文件是否存在
+      let hasPagefind = false;
       try {
-        // @ts-ignore - Pagefind UI types
-        const { PagefindUI } = await import("@pagefind/default-ui");
+        const r = await fetch("/pagefind/pagefind.js", { method: "HEAD" });
+        hasPagefind = r.ok;
+      } catch { /* network error, use fallback */ }
 
-        // Initialize pagefind UI
-        const search = new PagefindUI({
-          element: "#pagefind-search",
-          showImages: false,
-          processTerm: function (term: string): string {
-            params.set("q", term);
-            history.replaceState(history.state, "", "?" + params.toString());
-            return term;
-          },
-        });
+      if (hasPagefind) {
+        try {
+          const { PagefindUI } = await import("@pagefind/default-ui");
+          const search = new PagefindUI({
+            element: "#pagefind-search",
+            showImages: false,
+            processTerm: function (term: string): string {
+              params.set("q", term);
+              history.replaceState(history.state, "", "?" + params.toString());
+              return term;
+            },
+          });
+          if (query) search.triggerSearch(query);
 
-        // If search param exists (e.g., search?q=astro), trigger search
-        const query = params.get("q");
-        if (query) {
-          search.triggerSearch(query);
+          const searchInput = document.querySelector(".pagefind-ui__search-input");
+          const clearButton = document.querySelector(".pagefind-ui__search-clear");
+          searchInput?.addEventListener("input", resetSearchParam);
+          clearButton?.addEventListener("click", resetSearchParam);
+        } catch {
+          await fallbackSearch(query);
         }
+      } else {
+        await fallbackSearch(query);
+      }
 
-        // Reset search param if search input is cleared
-        const searchInput = document.querySelector(".pagefind-ui__search-input");
-        const clearButton = document.querySelector(".pagefind-ui__search-clear");
-
-        searchInput?.addEventListener("input", resetSearchParam);
-        clearButton?.addEventListener("click", resetSearchParam);
-
-        function resetSearchParam(e: Event): void {
-          if ((e.target as HTMLInputElement).value === "") {
-            history.replaceState(history.state, "", window.location.pathname);
-          }
-        }
-      } catch (error) {
-        console.error("Error initializing search:", error);
-        const searchContainer = document.querySelector("#search-container");
-        if (searchContainer) {
-          searchContainer.innerHTML = `
-            <div class="alert alert-error shadow-lg">
-              Error loading search functionality. Please try again later.
-            </div>
-          `;
+      function resetSearchParam(e: Event): void {
+        if ((e.target as HTMLInputElement).value === "") {
+          history.replaceState(history.state, "", window.location.pathname);
         }
       }
     });
+  }
+
+  async function fallbackSearch(query: string) {
+    const container = document.querySelector("#pagefind-search");
+    if (!container) return;
+
+    container.innerHTML = `
+      <div class="flex flex-col gap-2">
+        <input id="fallback-input" type="text" value="${escapeHtml(query)}"
+          placeholder="搜索文章..."
+          class="input input-bordered w-full" autofocus />
+        <div id="fallback-results"></div>
+      </div>
+    `;
+
+    const input = document.getElementById("fallback-input") as HTMLInputElement;
+    const results = document.getElementById("fallback-results")!;
+    let posts: any[] = [];
+
+    try {
+      const res = await fetch("/search-index.json");
+      posts = await res.json();
+    } catch {
+      results.innerHTML = `<div class="text-error p-4">搜索数据加载失败</div>`;
+      return;
+    }
+
+    function doSearch(q: string) {
+      const term = q.toLowerCase().trim();
+      if (!term) {
+        results.innerHTML = `<div class="text-base-content/50 p-4">输入关键词开始搜索</div>`;
+        return;
+      }
+      const matched = posts.filter((p) =>
+        [p.title, p.description, ...(p.categories || []), ...(p.tags || [])].some(
+          (s) => (s || "").toLowerCase().includes(term),
+        ),
+      );
+      if (!matched.length) {
+        results.innerHTML = `<div class="text-base-content/50 p-4">未找到包含「${escapeHtml(q)}」的文章</div>`;
+        return;
+      }
+      results.innerHTML = matched
+        .map(
+          (p) => `
+        <a href="/blog/${p.slug}" class="card bg-base-200 hover:bg-base-300 transition-colors p-4 block no-underline">
+          <div class="font-bold text-lg">${escapeHtml(p.title)}</div>
+          <div class="text-sm text-base-content/70 mt-1">${escapeHtml(p.description)}</div>
+          <div class="flex gap-2 mt-2 flex-wrap">
+            ${(p.categories || []).map((c: string) => `<span class="badge badge-sm badge-primary">${escapeHtml(c)}</span>`).join("")}
+            ${(p.tags || []).map((t: string) => `<span class="badge badge-sm badge-outline">${escapeHtml(t)}</span>`).join("")}
+          </div>
+        </a>`,
+        )
+        .join("");
+    }
+
+    input.addEventListener("input", () => {
+      const v = input.value;
+      history.replaceState(history.state, "", v ? `?q=${encodeURIComponent(v)}` : window.location.pathname);
+      doSearch(v);
+    });
+
+    if (query) doSearch(query);
+  }
+
+  function escapeHtml(s: string) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 </script>

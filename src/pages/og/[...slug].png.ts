@@ -60,8 +60,11 @@ async function fetchWithTimeout(input: RequestInfo | URL, timeoutMs: number) {
 }
 
 async function buildAvatarDataUri(): Promise<string> {
-  const avatarBuffer = await fs.promises.readFile(`./public/${USER_AVATAR}`);
-  return `data:image/png;base64,${avatarBuffer.toString("base64")}`;
+  const avatarPath = `./public/${USER_AVATAR}`.replace(/\/\//g, "/");
+  const avatarBuffer = await fs.promises.readFile(avatarPath);
+  const ext = USER_AVATAR.split(".").pop()?.toLowerCase() || "png";
+  const mimeType = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : "image/png";
+  return `data:${mimeType};base64,${avatarBuffer.toString("base64")}`;
 }
 
 function buildFonts(
